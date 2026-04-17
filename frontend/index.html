@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartPark — Intelligent Parking System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="scanline"></div>
+<div class="noise"></div>
+
+<!-- Header -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="1" y="1" width="26" height="26" rx="6" stroke="var(--cyan)" stroke-width="1.5"/>
+        <path d="M7 21V10h6.5c2.5 0 4.5 1.5 4.5 4s-2 4-4.5 4H10v3H7z" fill="var(--cyan)"/>
+        <path d="M16 14c0-1.5-1-2.5-2.5-2.5H10v5h3.5C15 16.5 16 15.5 16 14z" fill="var(--bg-deep)"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">SMARTPARK</div>
+      <div class="brand-sub">INTELLIGENT PARKING SYSTEM</div>
+    </div>
+  </div>
+
+  <nav class="topnav">
+    <button class="nav-btn active" data-view="dashboard">DASHBOARD</button>
+    <button class="nav-btn" data-view="map">GRID MAP</button>
+    <button class="nav-btn" data-view="history">HISTORY</button>
+  </nav>
+
+  <div class="topbar-right">
+    <div class="status-pill" id="conn-status">
+      <span class="dot"></span>
+      <span>OFFLINE</span>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<!-- Main Layout -->
+<main class="layout">
+
+  <!-- LEFT PANEL -->
+  <aside class="panel-left">
+    <!-- Stats Bar -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val" id="stat-total">20</div>
+        <div class="stat-lbl">TOTAL</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-val" id="stat-free">--</div>
+        <div class="stat-lbl">VACANT</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-val" id="stat-occ">--</div>
+        <div class="stat-lbl">OCCUPIED</div>
+      </div>
+      <div class="stat-card accent-cyan">
+        <div class="stat-val" id="stat-pct">--%</div>
+        <div class="stat-lbl">LOAD</div>
+      </div>
+    </div>
+
+    <!-- Occupancy Bar -->
+    <div class="occ-bar-wrap">
+      <div class="occ-bar-label">
+        <span>OCCUPANCY</span>
+        <span id="occ-pct-label">--%</span>
+      </div>
+      <div class="occ-bar-track">
+        <div class="occ-bar-fill" id="occ-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Gate Selector -->
+    <div class="section-card">
+      <div class="section-title">
+        <span class="section-icon">⬡</span> ENTRY GATE
+      </div>
+      <div class="gate-btns">
+        <button class="gate-btn active" data-gate="A">
+          <span class="gate-label">GATE A</span>
+          <span class="gate-sub">North Entrance</span>
+        </button>
+        <button class="gate-btn" data-gate="B">
+          <span class="gate-label">GATE B</span>
+          <span class="gate-sub">South Entrance</span>
+        </button>
+      </div>
+      <button class="primary-btn" id="find-btn" onclick="findSlot()">
+        <span class="btn-icon">◈</span>
+        <span>FIND NEAREST SLOT</span>
+      </button>
+    </div>
+
+    <!-- Booking Panel -->
+    <div class="section-card booking-card hidden" id="booking-panel">
+      <div class="section-title">
+        <span class="section-icon">◎</span> SLOT ASSIGNED
+      </div>
+      <div class="booking-slot-display">
+        <div class="slot-badge" id="assigned-badge">--</div>
+        <div class="booking-meta">
+          <div class="meta-row">
+            <span class="meta-key">ZONE</span>
+            <span class="meta-val" id="b-zone">--</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">DISTANCE</span>
+            <span class="meta-val" id="b-dist">--</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">FLOOR</span>
+            <span class="meta-val" id="b-floor">--</span>
+          </div>
+        </div>
+      </div>
+      <div class="route-display" id="route-display">
+        <div class="route-label">ROUTE</div>
+        <div class="route-path" id="route-path">--</div>
+      </div>
+      <div class="price-row">
+        <span class="price-label">PARKING FEE</span>
+        <span class="price-val">₹ 20.00</span>
+      </div>
+      <div class="booking-actions">
+        <button class="success-btn" onclick="payAndPark()">
+          <span>✦ CONFIRM &amp; PAY</span>
+        </button>
+        <button class="ghost-btn" onclick="cancelBooking()">CANCEL</button>
+      </div>
+    </div>
+
+    <!-- Exit Section -->
+    <div class="section-card">
+      <div class="section-title">
+        <span class="section-icon">⬡</span> EXIT — VACATE SLOT
+      </div>
+      <div class="input-group">
+        <label class="input-label">SLOT NUMBER (1–20)</label>
+        <input type="number" id="exit-num" class="text-input" min="1" max="20" placeholder="e.g. 5">
+      </div>
+      <button class="ghost-btn full" onclick="release()">
+        <span>↑ RELEASE SLOT</span>
+      </button>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="section-card">
+      <div class="section-title">
+        <span class="section-icon">⬡</span> ACTIVITY LOG
+      </div>
+      <div class="activity-log" id="activity-log">
+        <div class="log-empty">No activity yet...</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT: Grid Map -->
+  <section class="panel-right">
+    <div class="grid-header">
+      <h2 class="grid-title">LIVE OCCUPANCY MAP</h2>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot green"></span>VACANT</span>
+        <span class="leg-item"><span class="leg-dot red"></span>OCCUPIED</span>
+        <span class="leg-item"><span class="leg-dot cyan pulse"></span>SELECTED</span>
+      </div>
+      <button class="icon-btn" onclick="updateGrid()" title="Refresh">⟳</button>
+    </div>
+
+    <!-- Zone Labels -->
+    <div class="zone-labels">
+      <div class="zone-label alpha">ZONE ALPHA</div>
+      <div class="zone-label beta">ZONE BETA</div>
+    </div>
+
+    <div id="parking-grid" class="grid-wrap"></div>
+
+    <!-- Gates visual -->
+    <div class="gates-row">
+      <div class="gate-indicator" id="gate-a-ind">
+        <div class="gate-dot"></div>
+        <span>GATE A — NORTH</span>
+      </div>
+      <div class="gate-indicator" id="gate-b-ind">
+        <div class="gate-dot"></div>
+        <span>GATE B — SOUTH</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Receipt Modal -->
+<div class="modal-overlay hidden" id="receipt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon">✦</div>
+      <div class="modal-title">BOOKING CONFIRMED</div>
+    </div>
+    <div class="receipt">
+      <div class="receipt-row">
+        <span>REF</span><span id="r-ref">--</span>
+      </div>
+      <div class="receipt-row">
+        <span>SLOT</span><span id="r-slot">--</span>
+      </div>
+      <div class="receipt-row">
+        <span>AMOUNT</span><span id="r-amount">₹ 20.00</span>
+      </div>
+      <div class="receipt-row">
+        <span>TIME</span><span id="r-time">--</span>
+      </div>
+    </div>
+    <button class="success-btn" onclick="closeReceipt()">DONE</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
